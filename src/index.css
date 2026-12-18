@@ -1,1 +1,15 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    @apply bg-stone-50 font-sans text-stone-800 antialiased dark:bg-[#101713] dark:text-stone-100;
+  }
+
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

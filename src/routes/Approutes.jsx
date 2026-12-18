@@ -1,14 +1,18 @@
-import React, { lazy } from "react";
+import React, { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
-import LandingPage from "../pages/LandingPage";
-import Login from "../pages/login.jsx";
-import Register from "../pages/Register.jsx";
-import DashBoardLayout from "../layouts/DashBoardLayout.jsx";
-import Chat from "../pages/dashborad/Chat.jsx";
-import Settings from "../pages/dashborad/settings.jsx";
+
+//  lazy import of all routing element
+const LandingPage = lazy( () => import("../pages/LandingPage"))
+const Login = lazy( () => import("../pages/login.jsx"))
+const Register = lazy( () => import("../pages/Register.jsx"))
+const DashBoardLayout = lazy( ()=> import("../layouts/DashBoardLayout.jsx"))
+const Chat = lazy( () => import("../pages/dashborad/Chat.jsx")) 
+const Settings = lazy( () => import("../pages/dashborad/Settings.jsx"))
+
 
 const Approutes = () => {
   return (
+    <Suspense fallback={<div>Loading...</div>}>
     <Routes>
       {/* public */}
 
@@ -25,6 +29,7 @@ const Approutes = () => {
         <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 };
 

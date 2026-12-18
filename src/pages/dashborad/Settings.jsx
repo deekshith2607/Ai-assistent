@@ -1,11 +1,46 @@
 import React from 'react'
 
-const Settings = () => {
-  return (
-    <div>
-      settings
-    </div>
-  )
-}
+const settingGroups = [
+  { title: 'Profile', rows: [
+    { label: 'Your name', detail: 'How you’ll appear in your workspace', value: 'Jamie Davis' },
+    { label: 'Email address', detail: 'Used for account updates and sign in', value: 'jamie@example.com' },
+  ] },
+  { title: 'Preferences', rows: [
+    { label: 'Appearance', detail: 'Choose how Verdant looks on this device', value: 'Light　⌄' },
+    { label: 'Conversation history', detail: 'Save conversations to your workspace', toggle: true },
+    { label: 'Product updates', detail: 'Hear about new features and improvements', toggle: true },
+  ] },
+  { title: 'Plan', rows: [
+    { label: 'Verdant Free', detail: 'Explore ideas at your own pace', value: 'Manage plan ↗' },
+  ] },
+]
+
+const Settings = () => (
+  <div className="min-h-screen bg-[#fafbf9] dark:bg-[#101713]">
+    <header className="flex h-14 items-center justify-between border-b border-stone-200 bg-white px-5 dark:border-white/10 dark:bg-[#151e18] md:px-8">
+      <span className="text-xs font-medium text-stone-700 dark:text-stone-200">Workspace settings</span>
+      <span className="text-xs text-stone-500 dark:text-stone-400">Help &amp; feedback</span>
+    </header>
+    <main className="mx-auto max-w-3xl px-5 py-10">
+      <p className="text-[10px] font-semibold tracking-[0.16em] text-emerald-700 dark:text-emerald-400">YOUR WORKSPACE</p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-800 dark:text-stone-100">Settings</h1>
+      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Make Verdant feel a little more like yours.</p>
+
+      <div className="mt-7 space-y-4">
+        {settingGroups.map((group) => (
+          <section key={group.title} className="rounded-xl border border-stone-200 bg-white p-5 dark:border-white/10 dark:bg-[#18221c]">
+            <h2 className="mb-2 text-sm font-semibold text-stone-700 dark:text-stone-200">{group.title}</h2>
+            {group.rows.map((row) => (
+              <div key={row.label} className="flex items-center justify-between gap-4 border-t border-stone-100 py-3 dark:border-white/10">
+                <div><p className="text-xs font-medium text-stone-700 dark:text-stone-200">{row.label}</p><p className="mt-1 text-[10px] text-stone-400 dark:text-stone-500">{row.detail}</p></div>
+                {row.toggle ? <span className="flex h-5 w-9 items-center justify-end rounded-full bg-emerald-700 p-0.5"><span className="size-4 rounded-full bg-white" /></span> : <span className="rounded-md border border-stone-200 px-2.5 py-1.5 text-[10px] text-stone-500 dark:border-white/10 dark:text-stone-300">{row.value}</span>}
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </main>
+  </div>
+)
 
 export default Settings
