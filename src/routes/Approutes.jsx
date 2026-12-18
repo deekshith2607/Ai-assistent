@@ -3,7 +3,7 @@ import { Route, Routes } from "react-router-dom";
 
 //  lazy import of all routing element
 const LandingPage = lazy( () => import("../pages/LandingPage"))
-const Login = lazy( () => import("../pages/login.jsx"))
+const Login = lazy( () => import("../pages/Login.jsx"))
 const Register = lazy( () => import("../pages/Register.jsx"))
 const DashBoardLayout = lazy( ()=> import("../layouts/DashBoardLayout.jsx"))
 const Chat = lazy( () => import("../pages/dashborad/Chat.jsx")) 

@@ -59,14 +59,19 @@ const Login = () => (
         </div>
         <div className="mt-4 flex justify-between text-xs text-stone-500 dark:text-stone-400">
           <span>□ &nbsp; Remember me</span>
-          <span className="text-emerald-700 dark:text-emerald-400">Forgot password?</span>
+          <span className="text-emerald-700 dark:text-emerald-400">
+            Forgot password?
+          </span>
         </div>
         <div className="mt-6 flex h-11 items-center justify-center rounded-lg bg-emerald-950 text-sm font-medium text-white">
           Log in ↗
         </div>
         <p className="mt-6 text-center text-xs text-stone-500 dark:text-stone-400">
           New to Verdant?{" "}
-          <Link to="/register" className="font-semibold text-emerald-700 dark:text-emerald-400">
+          <Link
+            to="/register"
+            className="font-semibold text-emerald-700 dark:text-emerald-400"
+          >
             Create an account
           </Link>
         </p>
