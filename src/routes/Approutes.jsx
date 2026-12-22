@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
+import Loading from "../components/Loading";
 
 //  lazy import of all routing element
 const LandingPage = lazy( () => import("../pages/LandingPage"))
@@ -12,7 +13,7 @@ const Settings = lazy( () => import("../pages/dashborad/Settings.jsx"))
 
 const Approutes = () => {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<Loading />}>
     <Routes>
       {/* public */}
 
