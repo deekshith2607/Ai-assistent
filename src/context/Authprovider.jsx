@@ -17,7 +17,7 @@ const Authprovider = ({ children }) => {
         
         const currentUser = await account.get();
         setUser(currentUser);
-        console.log(currentUser)
+        
         if(currentUser){
           navigate("/dashboard/chat")
         }
