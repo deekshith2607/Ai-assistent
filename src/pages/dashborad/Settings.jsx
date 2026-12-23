@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/Authprovider";
 
 const settingGroups = [
   {
@@ -36,19 +38,26 @@ const settingGroups = [
       },
     ],
   },
-  {
-    title: "Plan",
-    rows: [
-      {
-        label: "Verdant Free",
-        detail: "Explore ideas at your own pace",
-        value: "Manage plan ↗",
-      },
-    ],
-  },
 ];
 
-const Settings = () => (
+const Settings = () => {
+  const { logout, loading } = useAuth();
+  const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState("");
+
+  const handleLogout = async () => {
+    if (!window.confirm("Are you sure you want to log out?")) return;
+
+    setLogoutError("");
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch {
+      setLogoutError("Unable to log out. Please try again.");
+    }
+  };
+
+  return (
   <div className="min-h-screen bg-[#fafbf9] dark:bg-[#101713]">
     <header className="flex h-14 items-center justify-between border-b border-stone-200 bg-white px-5 dark:border-white/10 dark:bg-[#151e18] md:px-8">
       <span className="text-xs font-medium text-stone-700 dark:text-stone-200">
@@ -104,9 +113,28 @@ const Settings = () => (
             ))}
           </section>
         ))}
+        <section className="rounded-xl border border-stone-200 bg-white p-5 dark:border-white/10 dark:bg-[#18221c]">
+          <h2 className="mb-2 text-sm font-semibold text-stone-700 dark:text-stone-200">Account</h2>
+          <div className="flex items-center justify-between gap-4 border-t border-stone-100 py-3 dark:border-white/10">
+            <div>
+              <p className="text-xs font-medium text-stone-700 dark:text-stone-200">Log out</p>
+              <p className="mt-1 text-[10px] text-stone-400 dark:text-stone-500">Sign out of your Verdant account</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loading}
+              className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-400/20 dark:text-red-400 dark:hover:bg-red-400/10"
+            >
+              {loading ? "Logging out…" : "Log out"}
+            </button>
+          </div>
+          {logoutError && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{logoutError}</p>}
+        </section>
       </div>
     </main>
   </div>
-);
+  );
+};
 
 export default Settings;

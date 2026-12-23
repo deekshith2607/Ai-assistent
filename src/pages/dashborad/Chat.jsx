@@ -1,4 +1,7 @@
 import React from "react";
+import { createConversation } from "../../services/databaseservicejs";
+import { useAuth } from "../../context/Authprovider";
+import { createMessage } from "../../services/databaseservicejs";
 
 const suggestions = [
   {
@@ -10,7 +13,19 @@ const suggestions = [
   { icon: "↗", title: "Help me learn", text: "Make a new topic clearer" },
 ];
 
-const Chat = () => (
+const Chat = () => {
+  const {user}= useAuth()
+
+  const handlechat = async()=>{
+      const conversation = await createMessage({
+      conversation_id: "6b2b49df0000d5e5cc4a",
+      userId: user.$id,
+      role: "user",
+      content: "Hello, this is my first saved message!",})
+      console.log(conversation)
+  }
+
+  return(
   <div className="flex min-h-screen flex-col bg-[#fafbf9] dark:bg-[#101713]">
     <header className="flex h-14 items-center justify-between border-b border-stone-200 bg-white px-5 dark:border-white/10 dark:bg-[#151e18] md:px-8">
       <div className="flex items-center gap-3">
@@ -74,9 +89,9 @@ const Chat = () => (
               ＋
             </span>
             <span className="grid size-7 place-items-center rounded-md">◖</span>
-            <span className="grid size-7 place-items-center rounded-md bg-emerald-800 text-white">
+            <button className="grid size-7 place-items-center rounded-md bg-emerald-800 text-white" onClick={handlechat}>
               ↑
-            </span>
+            </button>
           </div>
         </div>
       </div>
@@ -85,6 +100,6 @@ const Chat = () => (
       </p>
     </main>
   </div>
-);
+)};
 
 export default Chat;

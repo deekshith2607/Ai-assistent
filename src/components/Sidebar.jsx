@@ -1,14 +1,27 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { useAuth } from "../context/Authprovider";
+import { loadConversations } from "../services/databaseservicejs";
+import { useState } from "react";
+import { loadMessages } from "../services/databaseservicejs";
 
-const chats = [
-  "Project notes",
-  "Research ideas",
-  "Untitled conversation",
-  "Creative outline",
-];
 
-const Sidebar = () => (
+const Sidebar = () => {
+  const {user}=useAuth()
+  const [chats, setchats] = useState([])
+
+  useEffect(()=>{
+
+    const load = async() => {
+    const conversations = await loadMessages(user.$id)
+      console.log(conversations)
+    setchats(conversations)
+    }
+
+    load()
+  },[])
+
+  return(
   <aside className="fixed inset-y-0 left-0 z-10 flex w-64 flex-col bg-[#101a14] px-3 py-4 text-stone-300 max-sm:w-16 max-sm:px-2">
     <div className="mb-5 flex items-center justify-between px-2">
       <Link to="/" className="flex items-center gap-2 font-semibold text-white">
@@ -40,13 +53,13 @@ const Sidebar = () => (
     <nav className="space-y-1">
       {chats.map((chat, index) => (
         <NavLink
-          key={chat}
-          to={index === 0 ? "/dashboard/chat" : `/dashboard/chat/${index + 1}`}
+          key={chat.$id}
+          to={ `/dashboard/chat/${chat.$id}`}
           className={({ isActive }) =>
             `block truncate rounded-md px-2 py-2 text-xs ${isActive && index === 0 ? "bg-white/10 text-white" : "text-stone-400 hover:bg-white/5 hover:text-stone-200"} max-sm:hidden`
           }
         >
-          {chat}
+          {chat.$id}
         </NavLink>
       ))}
       <NavLink
@@ -74,7 +87,7 @@ const Sidebar = () => (
         ⚙
       </Link>
     </div>
-  </aside>
-);
+  </aside>)
+}
 
 export default Sidebar;
