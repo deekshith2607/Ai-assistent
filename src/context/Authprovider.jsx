@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { ID } from "appwrite";
 import { account } from "../services/appwrite.js";
-import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext(null);
 
@@ -9,8 +8,13 @@ const Authprovider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [theme, setTheme] = useState(() => localStorage.getItem("verdant-theme") || "light");
 
-   const navigate = useNavigate()
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("verdant-theme", theme);
+  }, [theme]);
+
   useEffect(() => {
     const checkSession = async () => {
       try {
@@ -18,9 +22,6 @@ const Authprovider = ({ children }) => {
         const currentUser = await account.get();
         setUser(currentUser);
         
-        if(currentUser){
-          navigate("/dashboard/chat")
-        }
       } catch {
         setUser(null);
       } finally {
@@ -104,7 +105,7 @@ const Authprovider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, error, login, register, logout, theme, setTheme }}>
       {children}
     </AuthContext.Provider>
   );

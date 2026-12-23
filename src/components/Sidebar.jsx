@@ -1,93 +1,208 @@
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/Authprovider";
-import { loadConversations } from "../services/databaseservicejs";
-import { useState } from "react";
-import { loadMessages } from "../services/databaseservicejs";
-
+import { useChat } from "../context/chatProvider.jsx";
+import ConfirmDialog from "./ConfirmDialog";
 
 const Sidebar = () => {
-  const {user}=useAuth()
-  const [chats, setchats] = useState([])
+  const { user } = useAuth();
+  const { conversations, renameConversation, deleteConversation } = useChat();
+  const [openMenu, setOpenMenu] = useState(null);
+  const [actionError, setActionError] = useState("");
+  const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const filteredConversations = conversations.filter((chat) =>
+    (chat.title || "New chat")
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
 
-  useEffect(()=>{
-
-    const load = async() => {
-    const conversations = await loadMessages(user.$id)
-      console.log(conversations)
-    setchats(conversations)
+  const handleRename = async (chat) => {
+    setOpenMenu(null);
+    const title = window.prompt(
+      "Rename conversation",
+      chat.title || "New chat",
+    );
+    if (title === null || !title.trim()) return;
+    try {
+      setActionError("");
+      await renameConversation(chat.$id, title);
+    } catch (error) {
+      setActionError(error.message || "Unable to rename conversation.");
     }
+  };
 
-    load()
-  },[])
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      setActionError("");
+      await deleteConversation(deleteTarget.$id);
+      setDeleteTarget(null);
+    } catch (error) {
+      setActionError(error.message || "Unable to delete conversation.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
-  return(
-  <aside className="fixed inset-y-0 left-0 z-10 flex w-64 flex-col bg-[#101a14] px-3 py-4 text-stone-300 max-sm:w-16 max-sm:px-2">
-    <div className="mb-5 flex items-center justify-between px-2">
-      <Link to="/" className="flex items-center gap-2 font-semibold text-white">
-        <span className="grid size-7 place-items-center rounded-md bg-emerald-700 text-white">
-          ✳
-        </span>
-        <span className="max-sm:hidden">Verdant AI</span>
-      </Link>
-      <span className="text-xs text-stone-500 max-sm:hidden">◧</span>
-    </div>
+  return (
+    <>
+      <aside className="fixed inset-y-0 left-0 z-10 flex w-64 flex-col bg-[#101a14] px-3 py-4 text-stone-300 max-sm:w-16 max-sm:px-2">
+        <div className="mb-5 flex items-center justify-between px-2">
+          <Link
+            to="/"
+            className="flex items-center gap-2 font-semibold text-white"
+          >
+            <span className="grid size-7 place-items-center rounded-md bg-emerald-700 text-white">
+              ✳
+            </span>
+            <span className="max-sm:hidden">Verdant AI</span>
+          </Link>
+          <span className="text-xs text-stone-500 max-sm:hidden">◧</span>
+        </div>
 
-    <NavLink
-      to="/dashboard/chat"
-      className="flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-medium text-white hover:bg-emerald-600"
-    >
-      <span className="text-lg">＋</span>
-      <span className="max-sm:hidden">New chat</span>
-    </NavLink>
-    <div className="my-4 flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-stone-500 max-sm:hidden">
-      <span>⌕</span>
-      <span>Search chats...</span>
-      <span className="ml-auto">⌘ K</span>
-    </div>
-
-    <div className="mb-2 mt-3 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-wider text-stone-500 max-sm:hidden">
-      <span>Recent chats</span>
-      <span>⋯</span>
-    </div>
-    <nav className="space-y-1">
-      {chats.map((chat, index) => (
         <NavLink
-          key={chat.$id}
-          to={ `/dashboard/chat/${chat.$id}`}
-          className={({ isActive }) =>
-            `block truncate rounded-md px-2 py-2 text-xs ${isActive && index === 0 ? "bg-white/10 text-white" : "text-stone-400 hover:bg-white/5 hover:text-stone-200"} max-sm:hidden`
-          }
+          to="/dashboard/chat"
+          className="flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-medium text-white hover:bg-emerald-600"
         >
-          {chat.$id}
+          <span className="text-lg">＋</span>
+          <span className="max-sm:hidden">New chat</span>
         </NavLink>
-      ))}
-      <NavLink
-        to="/dashboard/chat"
-        aria-label="Open chat"
-        className="hidden rounded-md py-2 text-center text-xs text-stone-400 hover:bg-white/10 max-sm:block"
-      >
-        ◦
-      </NavLink>
-    </nav>
+        <div className="my-4 flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-stone-500 max-sm:hidden">
+          <label
+            htmlFor="conversation-search"
+            aria-label="Search conversations"
+          >
+            ⌕
+          </label>
+          <input
+            id="conversation-search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search chats..."
+            className="min-w-0 flex-1 bg-transparent text-xs text-stone-200 outline-none placeholder:text-stone-500"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="text-stone-400 hover:text-white"
+            >
+              ×
+            </button>
+          )}
+        </div>
 
-    <div className="mt-auto flex items-center gap-3 border-t border-white/10 px-2 pt-4">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-200 text-xs font-semibold text-emerald-950">
-        JD
-      </span>
-      <div className="min-w-0 max-sm:hidden">
-        <p className="text-xs font-medium text-white">Jamie Davis</p>
-        <p className="mt-0.5 text-[10px] text-stone-500">Free plan</p>
-      </div>
-      <Link
-        to="/dashboard/settings"
-        className="ml-auto text-stone-400 hover:text-white max-sm:hidden"
-        aria-label="Settings"
-      >
-        ⚙
-      </Link>
-    </div>
-  </aside>)
-}
+        <div className="mb-2 mt-3 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-wider text-stone-500 max-sm:hidden">
+          <span>Recent chats</span>
+          <span>⋯</span>
+        </div>
+        <nav className="space-y-1">
+          {filteredConversations.map((chat) => (
+            <div
+              key={chat.$id}
+              className="group relative flex items-center rounded-md hover:bg-white/5 max-sm:hidden"
+            >
+              <NavLink
+                to={`/dashboard/chat/${chat.$id}`}
+                className={({ isActive }) =>
+                  `min-w-0 flex-1 truncate rounded-md px-2 py-2 text-xs ${isActive ? "bg-white/10 text-white" : "text-stone-400 hover:text-stone-200"}`
+                }
+              >
+                {chat.title || "New chat"}
+              </NavLink>
+              <button
+                type="button"
+                aria-label={`Options for ${chat.title || "New chat"}`}
+                aria-expanded={openMenu === chat.$id}
+                onClick={() =>
+                  setOpenMenu(openMenu === chat.$id ? null : chat.$id)
+                }
+                className="mr-1 grid size-7 shrink-0 place-items-center rounded text-stone-400 hover:bg-white/10 hover:text-white"
+              >
+                ⋯
+              </button>
+              {openMenu === chat.$id && (
+                <div
+                  className="absolute right-1 top-9 z-30 w-32 rounded-lg border border-white/10 bg-[#1b2920] p-1 shadow-xl"
+                  role="menu"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleRename(chat)}
+                    className="block w-full rounded px-3 py-2 text-left text-xs text-stone-200 hover:bg-white/10"
+                  >
+                    Rename
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      setDeleteTarget(chat);
+                    }}
+                    className="block w-full rounded px-3 py-2 text-left text-xs text-red-300 hover:bg-white/10"
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+          {search && filteredConversations.length === 0 && (
+            <p className="px-2 py-3 text-xs text-stone-500">
+              No conversations found.
+            </p>
+          )}
+          {actionError && (
+            <p role="alert" className="px-2 py-2 text-[10px] text-red-300">
+              {actionError}
+            </p>
+          )}
+          <NavLink
+            to="/dashboard/chat"
+            aria-label="Open chat"
+            className="hidden rounded-md py-2 text-center text-xs text-stone-400 hover:bg-white/10 max-sm:block"
+          >
+            ◦
+          </NavLink>
+        </nav>
+
+        <div className="mt-auto flex items-center gap-3 border-t border-white/10 px-2 pt-4">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-200 text-xs font-semibold text-emerald-950">
+            JD
+          </span>
+          <div className="min-w-0 max-sm:hidden">
+            <p className="truncate text-xs font-medium text-white">
+              {user?.name || user?.email || "Your account"}
+            </p>
+            <p className="mt-0.5 text-[10px] text-stone-500">Free plan</p>
+          </div>
+          <Link
+            to="/dashboard/settings"
+            className="ml-auto text-stone-400 hover:text-white max-sm:hidden"
+            aria-label="Settings"
+          >
+            ⚙
+          </Link>
+        </div>
+      </aside>
+      {deleteTarget && (
+        <ConfirmDialog
+          title="Delete conversation?"
+          description={`“${deleteTarget.title || "New chat"}” and all its messages will be permanently deleted.`}
+          confirmLabel="Delete conversation"
+          busy={deleting}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={handleDelete}
+        />
+      )}
+    </>
+  );
+};
 
 export default Sidebar;
