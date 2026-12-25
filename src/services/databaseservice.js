@@ -3,9 +3,9 @@ import { client } from "./appwrite";
 
 export const db = new TablesDB(client);
 
-export const db_id = "6b2aa6b00000eda6e376";
-export const conversation_id = "conversations";
-export const messages_id = "messages";
+export const db_id = import.meta.env.VITE_APPWRITE_DATABASE_ID;
+export const conversation_id = import.meta.env.VITE_APPWRITE_CONVERSATIONS_TABLE_ID;
+export const messages_id = import.meta.env.VITE_APPWRITE_MESSAGES_TABLE_ID;
 
 // funtion for creating coversation
 
@@ -85,7 +85,7 @@ export const loadConversations = async (userId) => {
         Query.limit(100),
       ],
     });
-    console.log(conversations.rows);
+   
     return conversations.rows;
   } catch (error) {
     console.error("Load conversations error:", error);
@@ -95,7 +95,9 @@ export const loadConversations = async (userId) => {
 
 // function for loading messages
 
-export const loadMessages = async (userId, chatId) => {
+export const MESSAGE_PAGE_SIZE = 30;
+
+export const loadMessages = async (userId, chatId, offset = 0) => {
   try {
     const message = await db.listRows({
       databaseId: db_id,
@@ -104,11 +106,13 @@ export const loadMessages = async (userId, chatId) => {
       queries: [
         Query.equal("userid", userId),
         Query.equal("conversationid", chatId),
-        Query.orderAsc("$createdAt"),
+        Query.orderDesc("$createdAt"),
+        Query.limit(MESSAGE_PAGE_SIZE),
+        Query.offset(offset),
       ],
     });
 
-    return message.rows;
+    return message.rows.reverse();
   } catch (error) {
     console.error("Load messages error:", error);
     throw error;

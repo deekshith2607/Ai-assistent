@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/Authprovider";
-import { useChat } from "../context/chatProvider.jsx";
+import { useConversations } from "../context/chatProvider.jsx";
 import ConfirmDialog from "./ConfirmDialog";
 
 const Sidebar = () => {
   const { user } = useAuth();
-  const { conversations, renameConversation, deleteConversation } = useChat();
+  const { conversations, renameConversation, deleteConversation } =
+    useConversations();
   const [openMenu, setOpenMenu] = useState(null);
   const [actionError, setActionError] = useState("");
   const [search, setSearch] = useState("");
@@ -49,18 +50,18 @@ const Sidebar = () => {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-10 flex w-64 flex-col bg-[#101a14] px-3 py-4 text-stone-300 max-sm:w-16 max-sm:px-2">
+      <aside className="fixed inset-y-0 left-0 z-10 flex w-64 flex-col border-r border-stone-200 bg-white px-3 py-4 text-stone-600 dark:border-white/10 dark:bg-[#101a14] dark:text-stone-300 max-sm:w-16 max-sm:px-2">
         <div className="mb-5 flex items-center justify-between px-2">
           <Link
             to="/"
-            className="flex items-center gap-2 font-semibold text-white"
+            className="flex items-center gap-2 font-semibold text-stone-800 dark:text-white"
           >
             <span className="grid size-7 place-items-center rounded-md bg-emerald-700 text-white">
               ✳
             </span>
             <span className="max-sm:hidden">Verdant AI</span>
           </Link>
-          <span className="text-xs text-stone-500 max-sm:hidden">◧</span>
+          <span className="text-xs text-stone-400 dark:text-stone-500 max-sm:hidden">◧</span>
         </div>
 
         <NavLink
@@ -70,7 +71,7 @@ const Sidebar = () => {
           <span className="text-lg">＋</span>
           <span className="max-sm:hidden">New chat</span>
         </NavLink>
-        <div className="my-4 flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-stone-500 max-sm:hidden">
+        <div className="my-4 flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-white/10 dark:text-stone-500 max-sm:hidden">
           <label
             htmlFor="conversation-search"
             aria-label="Search conversations"
@@ -82,14 +83,14 @@ const Sidebar = () => {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search chats..."
-            className="min-w-0 flex-1 bg-transparent text-xs text-stone-200 outline-none placeholder:text-stone-500"
+            className="min-w-0 flex-1 bg-transparent text-xs text-stone-700 outline-none placeholder:text-stone-400 dark:text-stone-200 dark:placeholder:text-stone-500"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
               aria-label="Clear search"
-              className="text-stone-400 hover:text-white"
+              className="text-stone-400 hover:text-stone-800 dark:hover:text-white"
             >
               ×
             </button>
@@ -104,12 +105,12 @@ const Sidebar = () => {
           {filteredConversations.map((chat) => (
             <div
               key={chat.$id}
-              className="group relative flex items-center rounded-md hover:bg-white/5 max-sm:hidden"
+              className="group relative flex items-center rounded-md hover:bg-stone-100 dark:hover:bg-white/5 max-sm:hidden"
             >
               <NavLink
                 to={`/dashboard/chat/${chat.$id}`}
                 className={({ isActive }) =>
-                  `min-w-0 flex-1 truncate rounded-md px-2 py-2 text-xs ${isActive ? "bg-white/10 text-white" : "text-stone-400 hover:text-stone-200"}`
+                  `min-w-0 flex-1 truncate rounded-md px-2 py-2 text-xs ${isActive ? "bg-stone-100 text-stone-800 dark:bg-white/10 dark:text-white" : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"}`
                 }
               >
                 {chat.title || "New chat"}
@@ -121,20 +122,20 @@ const Sidebar = () => {
                 onClick={() =>
                   setOpenMenu(openMenu === chat.$id ? null : chat.$id)
                 }
-                className="mr-1 grid size-7 shrink-0 place-items-center rounded text-stone-400 hover:bg-white/10 hover:text-white"
+                className="mr-1 grid size-7 shrink-0 place-items-center rounded text-stone-400 hover:bg-stone-200 hover:text-stone-800 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 ⋯
               </button>
               {openMenu === chat.$id && (
                 <div
-                  className="absolute right-1 top-9 z-30 w-32 rounded-lg border border-white/10 bg-[#1b2920] p-1 shadow-xl"
+                  className="absolute right-1 top-9 z-30 w-32 rounded-lg border border-stone-200 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-[#1b2920]"
                   role="menu"
                 >
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => handleRename(chat)}
-                    className="block w-full rounded px-3 py-2 text-left text-xs text-stone-200 hover:bg-white/10"
+                    className="block w-full rounded px-3 py-2 text-left text-xs text-stone-700 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-white/10"
                   >
                     Rename
                   </button>
@@ -145,7 +146,7 @@ const Sidebar = () => {
                       setOpenMenu(null);
                       setDeleteTarget(chat);
                     }}
-                    className="block w-full rounded px-3 py-2 text-left text-xs text-red-300 hover:bg-white/10"
+                    className="block w-full rounded px-3 py-2 text-left text-xs text-red-600 hover:bg-stone-100 dark:text-red-300 dark:hover:bg-white/10"
                   >
                     Delete
                   </button>
@@ -159,32 +160,32 @@ const Sidebar = () => {
             </p>
           )}
           {actionError && (
-            <p role="alert" className="px-2 py-2 text-[10px] text-red-300">
+            <p role="alert" className="px-2 py-2 text-[10px] text-red-600 dark:text-red-300">
               {actionError}
             </p>
           )}
           <NavLink
             to="/dashboard/chat"
             aria-label="Open chat"
-            className="hidden rounded-md py-2 text-center text-xs text-stone-400 hover:bg-white/10 max-sm:block"
+            className="hidden rounded-md py-2 text-center text-xs text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-white/10 max-sm:block"
           >
             ◦
           </NavLink>
         </nav>
 
-        <div className="mt-auto flex items-center gap-3 border-t border-white/10 px-2 pt-4">
+        <div className="mt-auto flex items-center gap-3 border-t border-stone-200 px-2 pt-4 dark:border-white/10">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-200 text-xs font-semibold text-emerald-950">
             JD
           </span>
           <div className="min-w-0 max-sm:hidden">
-            <p className="truncate text-xs font-medium text-white">
+            <p className="truncate text-xs font-medium text-stone-800 dark:text-white">
               {user?.name || user?.email || "Your account"}
             </p>
             <p className="mt-0.5 text-[10px] text-stone-500">Free plan</p>
           </div>
           <Link
             to="/dashboard/settings"
-            className="ml-auto text-stone-400 hover:text-white max-sm:hidden"
+            className="ml-auto text-stone-400 hover:text-stone-800 dark:hover:text-white max-sm:hidden"
             aria-label="Settings"
           >
             ⚙

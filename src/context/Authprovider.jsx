@@ -1,19 +1,16 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { ID } from "appwrite";
 import { account } from "../services/appwrite.js";
+import { useChat } from "./chatProvider.jsx";
 
 const AuthContext = createContext(null);
 
 const Authprovider = ({ children }) => {
+
+ 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [theme, setTheme] = useState(() => localStorage.getItem("verdant-theme") || "light");
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("verdant-theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -47,7 +44,7 @@ const Authprovider = ({ children }) => {
       });
 
       const currentUser = await account.get();
-      setUser(currentUser);
+      
       return currentUser;
     } catch (err) {
       setError(err.message || "Unable to log in.");
@@ -96,6 +93,7 @@ const Authprovider = ({ children }) => {
     try {
       await account.deleteSession({ sessionId: "current" });
       setUser(null);
+      setMessages([])
     } catch (err) {
       setError(err.message || "Unable to log out.");
       throw err;
@@ -105,7 +103,7 @@ const Authprovider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, register, logout, theme, setTheme }}>
+    <AuthContext.Provider value={{ user, loading, error, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

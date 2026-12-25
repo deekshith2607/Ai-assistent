@@ -13,30 +13,34 @@ const suggestions = [
 function Chat() {
   const { chatId } = useParams();
   const { user } = useAuth();
-  const { messages, chatLoading, sending, error, createMessage, getMessages } =
+  const { messages, chatLoading, sending, error, createMessage, getMessages,
+    loadOlderMessages, olderMessagesLoading, hasOlderMessages } =
     useChat();
   const [draft, setDraft] = useState("");
   const [sendError, setSendError] = useState("");
   const bottomRef = useRef(null);
-  const displayMessages = messages.reduce((groups, message) => {
-    const previous = groups[groups.length - 1];
-    if (previous && previous.role === message.role) {
-      previous.content += message.content;
-    } else {
-      groups.push({ ...message });
-    }
-    return groups;
-  }, []);
+  const loadingOlderRef = useRef(false);
+  
 
   useEffect(() => {
     const load = async () => {
       if (chatId) await getMessages(chatId);
     };
     load();
-  }, [chatId]);
+  }, [chatId, getMessages]);
   useEffect(() => {
+    if (loadingOlderRef.current) {
+      loadingOlderRef.current = false;
+      return;
+    }
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending]);
+
+  const loadOlder = async () => {
+    loadingOlderRef.current = true;
+    await loadOlderMessages(chatId);
+    loadingOlderRef.current = false;
+  };
 
   const send = async (value = draft) => {
     const content = value.trim();
@@ -99,21 +103,33 @@ function Chat() {
           </div>
         ) : (
           <div
-            className="flex-1 space-y-5 overflow-y-auto py-6"
+            className="no-scrollBar flex-1 space-y-5 overflow-y-auto py-6"
             aria-live="polite"
           >
+            {hasOlderMessages && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={loadOlder}
+                  disabled={olderMessagesLoading}
+                  className="rounded-md px-3 py-2 text-xs text-emerald-700 hover:bg-emerald-50 disabled:opacity-60 dark:text-emerald-300 dark:hover:bg-white/5"
+                >
+                  {olderMessagesLoading ? "Loading…" : "Load older messages"}
+                </button>
+              </div>
+            )}
             {chatLoading && messages.length === 0 && (
               <p className="text-center text-sm text-stone-500">
                 Loading conversation…
               </p>
             )}
-            {displayMessages.map((message) => (
+            {messages.map((message) => (
               <div
                 key={message.$id}
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "bg-emerald-800 text-white" : "border border-stone-200 bg-white text-stone-700 dark:border-white/10 dark:bg-[#18221c] dark:text-stone-200"}`}
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6  ${message.role === "user" ? "bg-emerald-800 text-white" : "border border-stone-200 bg-white text-stone-700 dark:border-white/10 dark:bg-[#18221c] dark:text-stone-200" }`}
                 >
                   <p className="mb-1 text-[10px] font-semibold opacity-70">
                     {message.role === "user"
@@ -125,8 +141,8 @@ function Chat() {
               </div>
             ))}
             {sending && (
-              <div className="flex justify-start">
-                <div className="flex items-center gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#18221c]">
+              <div className="flex justify-start ">
+                <div className="flex items-center gap-2 rounded-2xl border  border-stone-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#18221c]">
                   <span className="flex gap-1" aria-hidden="true">
                     <i className="size-2 animate-bounce rounded-full bg-emerald-600 [animation-delay:-.25s]" />
                     <i className="size-2 animate-bounce rounded-full bg-emerald-600 [animation-delay:-.12s]" />

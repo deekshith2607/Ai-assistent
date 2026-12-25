@@ -14,3 +14,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+.no-scrollBar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollBar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -3,6 +3,8 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
@@ -13,22 +15,49 @@ import {
   deleteConversation as deleteConversationFromDb,
   loadConversations,
   loadMessages,
+  MESSAGE_PAGE_SIZE,
   updateConversationTitle,
 } from "../services/databaseservice.js";
 import { askAi } from "../services/aiservice.js";
 
 const ChatContext = createContext(null);
+const ConversationContext = createContext(null);
 
 export function ChatProvider({ children }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+
   const [conversations, setConversations] = useState([]);
   const [activeConversation, setActiveConversation] = useState(null);
+
   const [messages, setMessages] = useState([]);
+
   const [chatLoading, setChatLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [olderMessagesLoading, setOlderMessagesLoading] = useState(false);
+  const [hasOlderMessages, setHasOlderMessages] = useState(false);
+  const [messageOffset, setMessageOffset] = useState(0);
   const [error, setError] = useState("");
+
   const userId = user?.$id;
+
+  const activeConversationRef = useRef(activeConversation);
+  activeConversationRef.current = activeConversation;
+
+  const messageRequestId = useRef(0);
+
+  useEffect(() => {
+    if (userId) return;
+
+    messageRequestId.current += 1;
+    setConversations([]);
+    setActiveConversation(null);
+    setMessages([]);
+    setChatLoading(false);
+    setOlderMessagesLoading(false);
+    setHasOlderMessages(false);
+    setMessageOffset(0);
+  }, [userId]);
 
   const refreshConversations = useCallback(async () => {
     if (!userId) return;
@@ -50,8 +79,12 @@ export function ChatProvider({ children }) {
     fetchConversations();
   }, [refreshConversations]);
 
-  const createChat = async () => {
+  const createChat = useCallback(async () => {
     if (!userId) throw new Error("Sign in to start a conversation.");
+    messageRequestId.current += 1;
+    setOlderMessagesLoading(false);
+    setHasOlderMessages(false);
+    setMessageOffset(0);
     setError("");
     const chat = await createConversation(userId);
     setConversations((items) => [chat, ...items]);
@@ -59,23 +92,60 @@ export function ChatProvider({ children }) {
     setMessages([]);
     navigate(`/dashboard/chat/${chat.$id}`);
     return chat.$id;
-  };
+  }, [navigate, userId]);
 
-  const getMessages = async (id) => {
-    if (!userId || !id) return;
+  const getMessages = useCallback(
+    async (id) => {
+      if (!userId || !id) return;
+
+      const requestId = ++messageRequestId.current;
+      setMessages([]);
+      setMessageOffset(0);
+      setHasOlderMessages(false);
+      setOlderMessagesLoading(false);
+
+      try {
+        setChatLoading(true);
+        setError("");
+        setActiveConversation(id);
+
+        const loadedMessages = await loadMessages(userId, id);
+
+        if (requestId !== messageRequestId.current) return;
+        setMessages(loadedMessages);
+        setMessageOffset(loadedMessages.length);
+        setHasOlderMessages(loadedMessages.length === MESSAGE_PAGE_SIZE);
+      } catch (err) {
+        if (requestId !== messageRequestId.current) return;
+        setError(err.message || "Unable to load messages.");
+      } finally {
+        if (requestId === messageRequestId.current) setChatLoading(false);
+      }
+    },
+    [userId],
+  );
+
+  const loadOlderMessages = async (id) => {
+    if (!userId || !id || !hasOlderMessages || olderMessagesLoading) return;
+
+    const requestId = ++messageRequestId.current;
+    setOlderMessagesLoading(true);
     try {
-      setChatLoading(true);
-      setError("");
-      setActiveConversation(id);
-      setMessages(await loadMessages(userId, id));
+      const olderMessages = await loadMessages(userId, id, messageOffset);
+      if (requestId !== messageRequestId.current) return;
+      setMessages((current) => [...olderMessages, ...current]);
+      setMessageOffset((current) => current + olderMessages.length);
+      setHasOlderMessages(olderMessages.length === MESSAGE_PAGE_SIZE);
     } catch (err) {
-      setError(err.message || "Unable to load messages.");
+      if (requestId !== messageRequestId.current) return;
+      setError(err.message || "Unable to load older messages.");
     } finally {
-      setChatLoading(false);
+      if (requestId === messageRequestId.current)
+        setOlderMessagesLoading(false);
     }
   };
 
-  const renameConversation = async (id, title) => {
+  const renameConversation = useCallback(async (id, title) => {
     const cleanTitle = title?.trim();
 
     const updatedConversation = await updateConversationTitle(id, cleanTitle);
@@ -83,18 +153,25 @@ export function ChatProvider({ children }) {
       items.map((item) => (item.$id === id ? updatedConversation : item)),
     );
     return updatedConversation;
-  };
+  }, []);
 
-  const deleteConversation = async (id) => {
-    if (!userId) throw new Error("Sign in to delete a conversation.");
-    await deleteConversationFromDb(id, userId);
-    setConversations((items) => items.filter((item) => item.$id !== id));
-    if (activeConversation === id) {
-      setActiveConversation(null);
-      setMessages([]);
-      navigate("/dashboard/chat");
-    }
-  };
+  const deleteConversation = useCallback(
+    async (id) => {
+      if (!userId) throw new Error("Sign in to delete a conversation.");
+      await deleteConversationFromDb(id, userId);
+      setConversations((items) => items.filter((item) => item.$id !== id));
+      if (activeConversationRef.current === id) {
+        messageRequestId.current += 1;
+        setOlderMessagesLoading(false);
+        setHasOlderMessages(false);
+        setMessageOffset(0);
+        setActiveConversation(null);
+        setMessages([]);
+        navigate("/dashboard/chat");
+      }
+    },
+    [navigate, userId],
+  );
 
   const createMessage = async ({ conversation_id, content }) => {
     const text = content?.trim();
@@ -144,7 +221,6 @@ export function ChatProvider({ children }) {
         role: "ai",
       });
       setMessages((items) => [...items, ...assistantMessages]);
-      await refreshConversations();
     } catch (err) {
       setError(err.message || "Unable to send your message.");
       throw err;
@@ -153,31 +229,49 @@ export function ChatProvider({ children }) {
     }
   };
 
+  const conversationValue = useMemo(
+    () => ({ conversations, renameConversation, deleteConversation }),
+    [conversations, renameConversation, deleteConversation],
+  );
+
   return (
-    <ChatContext.Provider
-      value={{
-        conversations,
-        messages,
-        activeConversation,
-        chatLoading,
-        sending,
-        error,
-        createChat,
-        createMessage,
-        getMessages,
-        refreshConversations,
-        renameConversation,
-        deleteConversation,
-      }}
-    >
-      {children}
-    </ChatContext.Provider>
+    <ConversationContext.Provider value={conversationValue}>
+      <ChatContext.Provider
+        value={{
+          conversations,
+          messages,
+          setMessages,
+          activeConversation,
+          chatLoading,
+          sending,
+          error,
+          createChat,
+          createMessage,
+          getMessages,
+          loadOlderMessages,
+          olderMessagesLoading,
+          hasOlderMessages,
+          refreshConversations,
+          renameConversation,
+          deleteConversation,
+        }}
+      >
+        {children}
+      </ChatContext.Provider>
+    </ConversationContext.Provider>
   );
 }
 
 export const useChat = () => {
   const value = useContext(ChatContext);
   if (!value) throw new Error("useChat must be used inside ChatProvider.");
+  return value;
+};
+
+export const useConversations = () => {
+  const value = useContext(ConversationContext);
+  if (!value)
+    throw new Error("useConversations must be used inside ChatProvider.");
   return value;
 };
 

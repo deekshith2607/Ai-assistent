@@ -9,6 +9,7 @@ const Register = lazy( () => import("../pages/Register.jsx"))
 const DashBoardLayout = lazy( ()=> import("../layouts/DashBoardLayout.jsx"))
 const Chat = lazy( () => import("../pages/dashborad/Chat.jsx")) 
 const Settings = lazy( () => import("../pages/dashborad/Settings.jsx"))
+const NotFound = lazy(() => import("../pages/NotFound.jsx"));
 
 
 const Approutes = () => {
@@ -29,6 +30,7 @@ const Approutes = () => {
 
         <Route path="settings" element={<Settings />} />
       </Route>
+      <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
   );
