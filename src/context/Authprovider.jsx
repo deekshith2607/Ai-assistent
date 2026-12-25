@@ -93,7 +93,7 @@ const Authprovider = ({ children }) => {
     try {
       await account.deleteSession({ sessionId: "current" });
       setUser(null);
-      setMessages([])
+      
     } catch (err) {
       setError(err.message || "Unable to log out.");
       throw err;
