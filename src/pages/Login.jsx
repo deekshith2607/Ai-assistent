@@ -16,7 +16,7 @@ const Login = () => {
     event.preventDefault();
     try {
       const user = await login(email, password);
-      if(user) navigate("/dashboard/chat");
+      navigate("/dashboard/chat");
       return
     } catch {
       // The auth provider exposes the message through `error`.

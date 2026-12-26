@@ -4,7 +4,7 @@ import { useAuth } from "../context/Authprovider";
 import { useConversations } from "../context/chatProvider.jsx";
 import ConfirmDialog from "./ConfirmDialog";
 
-const Sidebar = ({ collapsed, onToggle }) => {
+const Sidebar = ({ collapsed, onToggle, mobileOpen = false, onMobileClose }) => {
   const { user } = useAuth();
   const { conversations, renameConversation, deleteConversation } =
     useConversations();
@@ -13,6 +13,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
   const [search, setSearch] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const isCollapsed = collapsed && !mobileOpen;
   const filteredConversations = conversations.filter((chat) =>
     (chat.title || "New chat")
       .toLowerCase()
@@ -50,7 +51,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
 
   return (
     <>
-      <aside className={`fixed inset-y-0 left-0 z-10 flex flex-col border-r border-stone-200 bg-white py-4 text-stone-600 transition-[width,padding] duration-200 dark:border-white/10 dark:bg-[#101a14] dark:text-stone-300 ${collapsed ? "w-16 px-2" : "w-64 px-3"} max-sm:w-16 max-sm:px-2`}>
+      <aside className={`fixed inset-y-0 left-0 z-30 flex flex-col border-r border-stone-200 bg-white py-4 text-stone-600 transition-[width,padding,transform] duration-200 dark:border-white/10 dark:bg-[#101a14] dark:text-stone-300 ${isCollapsed ? "w-16 px-2" : "w-64 px-3"} sm:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"}`}>
         <div className="mb-5 flex items-center justify-between px-2">
           <Link
             to="/"
@@ -59,13 +60,21 @@ const Sidebar = ({ collapsed, onToggle }) => {
             <span className="grid size-7 place-items-center rounded-md bg-emerald-700 text-white">
               ✳
             </span>
-            {!collapsed && <span className="max-sm:hidden">Verdant AI</span>}
+            {!isCollapsed && <span>Verdant AI</span>}
           </Link>
           <button
             type="button"
+            onClick={onMobileClose}
+            aria-label="Close navigation"
+            className="grid size-8 place-items-center rounded-md text-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10 sm:hidden"
+          >
+            ×
+          </button>
+          <button
+            type="button"
             onClick={onToggle}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!isCollapsed}
             className="grid size-7 shrink-0 place-items-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-white/10 dark:hover:text-white max-sm:hidden"
           >
             ◧
@@ -74,12 +83,13 @@ const Sidebar = ({ collapsed, onToggle }) => {
 
         <NavLink
           to="/dashboard/chat"
+          onClick={onMobileClose}
           className="flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-medium text-white hover:bg-emerald-600"
         >
           <span className="text-lg">＋</span>
-          {!collapsed && <span className="max-sm:hidden">New chat</span>}
+          {!isCollapsed && <span>New chat</span>}
         </NavLink>
-        {!collapsed && <div className="my-4 flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-white/10 dark:text-stone-500 max-sm:hidden">
+        {!isCollapsed && <div className="my-4 flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-white/10 dark:text-stone-500">
           <label
             htmlFor="conversation-search"
             aria-label="Search conversations"
@@ -105,7 +115,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
           )}
         </div>}
 
-        {!collapsed && <div className="mb-2 mt-3 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-wider text-stone-500 max-sm:hidden">
+        {!isCollapsed && <div className="mb-2 mt-3 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-wider text-stone-500">
           <span>Recent chats</span>
           
         </div>}
@@ -113,17 +123,18 @@ const Sidebar = ({ collapsed, onToggle }) => {
           {filteredConversations.map((chat) => (
             <div
               key={chat.$id}
-              className={`group relative flex items-center rounded-md hover:bg-stone-100 dark:hover:bg-white/5 max-sm:hidden ${collapsed ? "justify-center" : ""}`}
+              className={`group relative flex items-center rounded-md hover:bg-stone-100 dark:hover:bg-white/5 ${isCollapsed ? "justify-center" : ""}`}
             >
               <NavLink
                 to={`/dashboard/chat/${chat.$id}`}
                 className={({ isActive }) =>
-                  `min-w-0 truncate rounded-md px-2 py-2 text-xs ${collapsed ? "w-full text-center" : "flex-1"} ${isActive ? "bg-stone-100 text-stone-800 dark:bg-white/10 dark:text-white" : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"}`
+                  `min-w-0 truncate rounded-md px-2 py-2 text-xs ${isCollapsed ? "w-full text-center" : "flex-1"} ${isActive ? "bg-stone-100 text-stone-800 dark:bg-white/10 dark:text-white" : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"}`
                 }
+                onClick={onMobileClose}
               >
-                {collapsed ? (chat.title || "New chat").slice(0, 1).toUpperCase() : (chat.title || "New chat")}
+                {isCollapsed ? (chat.title || "New chat").slice(0, 1).toUpperCase() : (chat.title || "New chat")}
               </NavLink>
-              {!collapsed && <>
+              {!isCollapsed && <>
               <button
                 type="button"
                 aria-label={`Options for ${chat.title || "New chat"}`}
@@ -164,7 +175,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
               </>}
             </div>
           ))}
-          {!collapsed && search && filteredConversations.length === 0 && (
+          {!isCollapsed && search && filteredConversations.length === 0 && (
             <p className="px-2 py-3 text-xs text-stone-500">
               No conversations found.
             </p>
@@ -174,20 +185,13 @@ const Sidebar = ({ collapsed, onToggle }) => {
               {actionError}
             </p>
           )}
-          <NavLink
-            to="/dashboard/chat"
-            aria-label="Open chat"
-            className="hidden rounded-md py-2 text-center text-xs text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-white/10 max-sm:block"
-          >
-            ◦
-          </NavLink>
         </nav>
 
         <div className="mt-auto flex items-center gap-3 border-t border-stone-200 px-2 pt-4 dark:border-white/10">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-200 text-xs font-semibold text-emerald-950">
             JD
           </span>
-          <div className={`min-w-0 max-sm:hidden ${collapsed ? "hidden" : ""}`}>
+          <div className={`min-w-0 ${isCollapsed ? "hidden" : ""}`}>
             <p className="truncate text-xs font-medium text-stone-800 dark:text-white">
               {user?.name || user?.email || "Your account"}
             </p>
@@ -195,7 +199,8 @@ const Sidebar = ({ collapsed, onToggle }) => {
           </div>
           <Link
             to="/dashboard/settings"
-            className={`ml-auto text-stone-400 hover:text-stone-800 dark:hover:text-white max-sm:hidden ${collapsed ? "hidden" : ""}`}
+            onClick={onMobileClose}
+            className={`ml-auto text-stone-400 hover:text-stone-800 dark:hover:text-white ${isCollapsed ? "hidden" : ""}`}
             aria-label="Settings"
           >
             ⚙

@@ -58,14 +58,14 @@ function Chat() {
 
   return (
     <div className="flex h-[calc(100vh)] min-h-14 flex-col bg-[#fafbf9] dark:bg-[#101713]">
-      <header className="flex h-14 shrink-0 items-center border-b border-stone-200 bg-white px-5 dark:border-white/10 dark:bg-[#151e18] md:px-8">
+      <div className="flex h-14 w-full shrink-0 items-center border-b border-stone-200 bg-white px-5 dark:border-white/10 dark:bg-[#151e18] justify-center md:px-8-30 md:justify-normal">
         <span className="rounded-md border border-stone-200 px-2 py-1.5 text-[11px] text-stone-600 dark:border-white/10 dark:text-stone-300">
           ✳ Verdant AI
         </span>
         <span className="ml-3 truncate text-xs font-medium text-stone-700 dark:text-stone-200">
           {chatId ? "Conversation" : "New conversation"}
         </span>
-      </header>
+      </div>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-hidden px-5">
         {!chatId && messages.length === 0 && !chatLoading ? (
           <div className="flex flex-1 flex-col justify-center py-8">
