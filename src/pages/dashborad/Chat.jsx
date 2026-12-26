@@ -14,7 +14,7 @@ function Chat() {
   const { chatId } = useParams();
   const { user } = useAuth();
   const { messages, chatLoading, sending, error, createMessage, getMessages,
-    loadOlderMessages, olderMessagesLoading, hasOlderMessages } =
+    loadOlderMessages, olderMessagesLoading, hasOlderMessages , setMessages } =
     useChat();
   const [draft, setDraft] = useState("");
   const [sendError, setSendError] = useState("");
@@ -25,6 +25,7 @@ function Chat() {
   useEffect(() => {
     const load = async () => {
       if (chatId) await getMessages(chatId);
+      else setMessages([])
     };
     load();
   }, [chatId, getMessages]);
@@ -66,7 +67,7 @@ function Chat() {
         </span>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-hidden px-5">
-        {messages.length === 0 && !chatLoading ? (
+        {!chatId && messages.length === 0 && !chatLoading ? (
           <div className="flex flex-1 flex-col justify-center py-8">
             <div className="mb-8 text-center">
               <span className="mx-auto mb-5 grid size-12 place-items-center rounded-2xl bg-emerald-800 text-2xl text-white">
@@ -123,7 +124,7 @@ function Chat() {
                 Loading conversation…
               </p>
             )}
-            {messages.map((message) => (
+            {messages?.map((message) => (
               <div
                 key={message.$id}
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}

@@ -4,7 +4,7 @@ import { useAuth } from "../context/Authprovider";
 import { useConversations } from "../context/chatProvider.jsx";
 import ConfirmDialog from "./ConfirmDialog";
 
-const Sidebar = () => {
+const Sidebar = ({ collapsed, onToggle }) => {
   const { user } = useAuth();
   const { conversations, renameConversation, deleteConversation } =
     useConversations();
@@ -50,7 +50,7 @@ const Sidebar = () => {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-10 flex w-64 flex-col border-r border-stone-200 bg-white px-3 py-4 text-stone-600 dark:border-white/10 dark:bg-[#101a14] dark:text-stone-300 max-sm:w-16 max-sm:px-2">
+      <aside className={`fixed inset-y-0 left-0 z-10 flex flex-col border-r border-stone-200 bg-white py-4 text-stone-600 transition-[width,padding] duration-200 dark:border-white/10 dark:bg-[#101a14] dark:text-stone-300 ${collapsed ? "w-16 px-2" : "w-64 px-3"} max-sm:w-16 max-sm:px-2`}>
         <div className="mb-5 flex items-center justify-between px-2">
           <Link
             to="/"
@@ -59,9 +59,17 @@ const Sidebar = () => {
             <span className="grid size-7 place-items-center rounded-md bg-emerald-700 text-white">
               ✳
             </span>
-            <span className="max-sm:hidden">Verdant AI</span>
+            {!collapsed && <span className="max-sm:hidden">Verdant AI</span>}
           </Link>
-          <span className="text-xs text-stone-400 dark:text-stone-500 max-sm:hidden">◧</span>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            className="grid size-7 shrink-0 place-items-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-white/10 dark:hover:text-white max-sm:hidden"
+          >
+            ◧
+          </button>
         </div>
 
         <NavLink
@@ -69,9 +77,9 @@ const Sidebar = () => {
           className="flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-medium text-white hover:bg-emerald-600"
         >
           <span className="text-lg">＋</span>
-          <span className="max-sm:hidden">New chat</span>
+          {!collapsed && <span className="max-sm:hidden">New chat</span>}
         </NavLink>
-        <div className="my-4 flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-white/10 dark:text-stone-500 max-sm:hidden">
+        {!collapsed && <div className="my-4 flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-white/10 dark:text-stone-500 max-sm:hidden">
           <label
             htmlFor="conversation-search"
             aria-label="Search conversations"
@@ -95,26 +103,27 @@ const Sidebar = () => {
               ×
             </button>
           )}
-        </div>
+        </div>}
 
-        <div className="mb-2 mt-3 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-wider text-stone-500 max-sm:hidden">
+        {!collapsed && <div className="mb-2 mt-3 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-wider text-stone-500 max-sm:hidden">
           <span>Recent chats</span>
-          <span>⋯</span>
-        </div>
+          
+        </div>}
         <nav className="space-y-1">
           {filteredConversations.map((chat) => (
             <div
               key={chat.$id}
-              className="group relative flex items-center rounded-md hover:bg-stone-100 dark:hover:bg-white/5 max-sm:hidden"
+              className={`group relative flex items-center rounded-md hover:bg-stone-100 dark:hover:bg-white/5 max-sm:hidden ${collapsed ? "justify-center" : ""}`}
             >
               <NavLink
                 to={`/dashboard/chat/${chat.$id}`}
                 className={({ isActive }) =>
-                  `min-w-0 flex-1 truncate rounded-md px-2 py-2 text-xs ${isActive ? "bg-stone-100 text-stone-800 dark:bg-white/10 dark:text-white" : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"}`
+                  `min-w-0 truncate rounded-md px-2 py-2 text-xs ${collapsed ? "w-full text-center" : "flex-1"} ${isActive ? "bg-stone-100 text-stone-800 dark:bg-white/10 dark:text-white" : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"}`
                 }
               >
-                {chat.title || "New chat"}
+                {collapsed ? (chat.title || "New chat").slice(0, 1).toUpperCase() : (chat.title || "New chat")}
               </NavLink>
+              {!collapsed && <>
               <button
                 type="button"
                 aria-label={`Options for ${chat.title || "New chat"}`}
@@ -152,9 +161,10 @@ const Sidebar = () => {
                   </button>
                 </div>
               )}
+              </>}
             </div>
           ))}
-          {search && filteredConversations.length === 0 && (
+          {!collapsed && search && filteredConversations.length === 0 && (
             <p className="px-2 py-3 text-xs text-stone-500">
               No conversations found.
             </p>
@@ -177,7 +187,7 @@ const Sidebar = () => {
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-200 text-xs font-semibold text-emerald-950">
             JD
           </span>
-          <div className="min-w-0 max-sm:hidden">
+          <div className={`min-w-0 max-sm:hidden ${collapsed ? "hidden" : ""}`}>
             <p className="truncate text-xs font-medium text-stone-800 dark:text-white">
               {user?.name || user?.email || "Your account"}
             </p>
@@ -185,7 +195,7 @@ const Sidebar = () => {
           </div>
           <Link
             to="/dashboard/settings"
-            className="ml-auto text-stone-400 hover:text-stone-800 dark:hover:text-white max-sm:hidden"
+            className={`ml-auto text-stone-400 hover:text-stone-800 dark:hover:text-white max-sm:hidden ${collapsed ? "hidden" : ""}`}
             aria-label="Settings"
           >
             ⚙

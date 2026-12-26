@@ -80,18 +80,23 @@ export function ChatProvider({ children }) {
   }, [refreshConversations]);
 
   const createChat = useCallback(async () => {
-    if (!userId) throw new Error("Sign in to start a conversation.");
-    messageRequestId.current += 1;
-    setOlderMessagesLoading(false);
-    setHasOlderMessages(false);
-    setMessageOffset(0);
-    setError("");
-    const chat = await createConversation(userId);
-    setConversations((items) => [chat, ...items]);
-    setActiveConversation(chat.$id);
-    setMessages([]);
-    navigate(`/dashboard/chat/${chat.$id}`);
-    return chat.$id;
+    try {
+      if (!userId) throw new Error("Sign in to start a conversation.");
+      messageRequestId.current += 1;
+      setOlderMessagesLoading(false);
+      setHasOlderMessages(false);
+      setMessageOffset(0);
+      setError("");
+      const chat = await createConversation(userId);
+      setConversations((items) => [chat, ...items]);
+      setActiveConversation(chat.$id);
+      setMessages([]);
+      navigate(`/dashboard/chat/${chat.$id}`);
+      return chat.$id;
+    } catch (err) {
+      setError(err.message || "Unable to create a conversation.");
+      throw err;
+    }
   }, [navigate, userId]);
 
   const getMessages = useCallback(
@@ -122,7 +127,7 @@ export function ChatProvider({ children }) {
         if (requestId === messageRequestId.current) setChatLoading(false);
       }
     },
-    [userId],
+    [userId,activeConversation],
   );
 
   const loadOlderMessages = async (id) => {

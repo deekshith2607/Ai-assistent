@@ -1,18 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/Authprovider";
 
 const Login = () => {
-  const { login, loading, error } = useAuth();
+  const { login, loading, error ,user} = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  useEffect(()=>{
+    if(user) navigate("/dashboard/chat")
+  },[user])
+
   const handleLogin = async (event) => {
     event.preventDefault();
     try {
-      await login(email, password);
-      navigate("/dashboard/chat");
+      const user = await login(email, password);
+      if(user) navigate("/dashboard/chat");
+      return
     } catch {
       // The auth provider exposes the message through `error`.
     }
